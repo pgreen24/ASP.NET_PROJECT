@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Password</title>
+    <style>
+        body {
+            background: #dcdcdc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial;
+        }
+
+        .box {
+            background: #2f7d82;
+            padding: 40px 30px;
+            width: 230px;
+            text-align: center;
+            color: #fff;
+            border-radius: 3px;
+        }
+
+        input {
+            width: 100%;
+            padding: 6px;
+            margin: 8px 0 14px;
+            box-sizing: border-box;
+        }
+
+        button.sub {
+            background: #0d6efd;
+            color: #fff;
+            border: none;
+            padding: 7px 16px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        a {
+            display: block;
+            margin-top: 18px;
+            color: #0b3c6d;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        p {
+            font-size: 13px;
+            min-height: 18px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div id="loginBox">
+            <label>Enter Password</label>
+            <input type="password" id="pass">
+            <button class="sub" onclick="verify()">Submit</button>
+            <a onclick="toggle(true)">Change Password</a>
+            <p id="msg1"></p>
+        </div>
+
+        <div id="changeBox" style="display:none;">
+            <label>Old Password</label>
+            <input type="password" id="oldP">
+            <label>New Password</label>
+            <input type="password" id="newP">
+            <button class="sub" onclick="change()">Submit</button>
+            <a onclick="toggle(false)">Go to Login</a>
+            <p id="msg2"></p>
+        </div>
+    </div>
+
+    <script>
+            const BASE_API = `${window.location.origin}/api/Values`;
+
+            function toggle(isChange) {
+              loginBox.style.display = isChange ? "none" : "block";
+              changeBox.style.display = isChange ? "block" : "none";
+              msg1.textContent = msg2.textContent = "";
+            }
+
+            async function verify() {
+              const res = await fetch(`${BASE_API}/VerifyPassword`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password: pass.value })
+              });
+              const data = await res.json();
+
+              if (res.ok) {
+                
+                sessionStorage.setItem("studentData", JSON.stringify({ name: data.name, age: data.age }));
+                window.location.href = "profile.html";
+              } else {
+                msg1.textContent = data.message;
+              }
+            }
+
+            async function change() {
+              const res = await fetch(`${BASE_API}/ChangePassword`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ oldPassword: oldP.value, newPassword: newP.value })
+              });
+              const data = await res.json();
+              msg2.textContent = data.message;
+
+              if (res.ok) {
+                oldP.value = "";
+                newP.value = "";
+              }
+            }
+    </script>
+</body>
+</html>
